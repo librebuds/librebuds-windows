@@ -61,11 +61,23 @@ def test_neo_has_no_unconfirmed_handlers():
 
 
 # Neo replies, decoded from the 2026-12-14 capture. No serials or addresses.
+DOUBLE_TAP_READ = HuaweiSppPackage.read_rq(b"\x01\x20", [1, 2]).to_bytes()
 TRIPLE_TAP_READ = HuaweiSppPackage.read_rq(b"\x01\x26", [1, 2]).to_bytes()
 EQ_READ = HuaweiSppPackage.read_rq(b"\x2b\x4a", [1, 2, 3, 4, 5, 6, 7, 8]).to_bytes()
 ANC_READ = HuaweiSppPackage.read_rq(b"\x2b\x2a", [1, 2]).to_bytes()
 INFO_READ = HuaweiSppPackage.read_rq(b"\x01\x07", list(range(32))).to_bytes()
 BATTERY_READ = HuaweiSppPackage.read_rq(b"\x01\x08", [1, 2, 3]).to_bytes()
+
+
+def _double_tap_reply():
+    return HuaweiSppPackage(b"\x01\x20", [
+        (1, b"\x01"),
+        (2, b"\x01"),
+        (3, bytes([1, 7, 2, 0, 0xFF])),
+        (4, b"\x00"),
+        (5, b"\x00"),
+        (6, bytes([0, 0xFF])),
+    ]).to_bytes()
 
 
 def _triple_tap_reply(current=2):
@@ -88,6 +100,18 @@ def _eq_reply(active=5, offered=(5, 2, 3, 9)):
 
 def _fixture(handler, model):
     return FbDriverHuaweiGenericFixture(handlers=[handler], package_response_model=model)
+
+
+@pytest.mark.asyncio
+async def test_neo_double_tap_in_call():
+    # The Neo sends the in-call action (TLV 4) and its options (TLV 6: answer, off) unasked.
+    handler = next(h for h in _driver().handlers if h.handler_id == "gesture_double")
+    driver = _fixture(handler, {DOUBLE_TAP_READ: [_double_tap_reply()]})
+    await driver.start()
+    assert await driver.get_property("action", "double_tap_left") == "tap_action_pause"
+    assert await driver.get_property("action", "double_tap_in_call") == "tap_action_answer"
+    assert await driver.get_property("action", "double_tap_in_call_options") == \
+        "tap_action_off,tap_action_answer"
 
 
 @pytest.mark.asyncio
@@ -124,6 +148,17 @@ async def test_neo_equalizer_names():
     assert await driver.get_property("sound", "equalizer_preset") == "equalizer_preset_default"
     await driver.set_property("sound", "equalizer_preset", "equalizer_preset_default")
     assert select in [data for kind, data in driver.package_log if kind == "send"]
+
+
+@pytest.mark.asyncio
+async def test_neo_equalizer_active_one_reads_as_default():
+    # A later probe the same day reported active 1, outside the Neo's own list (5, 2, 3, 9).
+    # Other models report 1 and 5 for their default preset too.
+    driver = _fixture(NeoEqualizerHandler(), {EQ_READ: [_eq_reply(active=1)]})
+    await driver.start()
+    assert await driver.get_property("sound", "equalizer_preset") == "equalizer_preset_default"
+    assert await driver.get_property("sound", "equalizer_preset_options") == \
+        "equalizer_preset_default,equalizer_preset_hardbass,equalizer_preset_treble,equalizer_preset_voices"
 
 
 @pytest.mark.asyncio
