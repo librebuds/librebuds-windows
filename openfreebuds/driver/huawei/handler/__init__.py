@@ -10,6 +10,7 @@ from .battery import OfbHuaweiBatteryHandler
 from .config_auto_pause import OfbHuaweiConfigAutoPauseHandler
 from .config_equalizer import OfbHuaweiEqualizerPresetHandler
 from .config_equalizer_built_in_only import OfbHuaweiEqualizerBuiltInOnlyHandler
+from .config_pinch import OfbHuaweiPinchGestureHandler
 from .sound_quality_preference import OfnHuaweiSoundQualityPreferenceHandler
 from .info import OfbHuaweiInfoHandler
 from .logs import OfbHuaweiLogsHandler

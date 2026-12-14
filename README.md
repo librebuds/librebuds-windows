@@ -103,6 +103,7 @@ If your device isn't listed here, you could try to use it with profile for other
 - HUAWEI FreeBuds 4 (LibreBuds), experimental: battery and noise control only
 - [HUAWEI FreeBuds 4i](./docs/devices/HUAWEI_FreeBuds_4i.md)
   - **HONOR Earbuds 2 / 2 SE / 2 Lite** is same
+- [HONOR Earbuds S2](./docs/devices/HONOR_Earbuds_S2.md)
 - HUAWEI FreeBuds 5 (LibreBuds): reading battery, noise control, gestures,
   auto pause, equalizer presets and multipoint status is confirmed on
   hardware. The only writes confirmed on hardware are switching the noise
@@ -121,10 +122,11 @@ If your device isn't listed here, you could try to use it with profile for other
   presets and auto-connect are not offered on this model, and unpairing a
   host is not supported
 - [HUAWEI FreeBuds 6i](./docs/devices/HUAWEI_FreeBuds_6i.md)
+- [HUAWEI FreeBuds 7](./docs/devices/HUAWEI_FreeBuds_7.md)
 - [HUAWEI FreeBuds Pro](./docs/devices/HUAWEI_FreeBuds_Pro.md)
 - [HUAWEI FreeBuds Pro 2](./docs/devices/HUAWEI_FreeBuds_Pro_2.md)
 - [HUAWEI FreeBuds Pro 3](./docs/devices/HUAWEI_FreeBuds_Pro_3.md)
-  - **HUAWEI FreeBuds Pro 4** is same
+- [HUAWEI FreeBuds Pro 4](./docs/devices/HUAWEI_FreeBuds_Pro_4.md)
 - [HUAWEI FreeBuds SE](./docs/devices/HUAWEI_FreeBuds_SE.md)
 - [HUAWEI FreeBuds SE 2](./docs/devices/HUAWEI_FreeBuds_SE_2.md)
 - [HUAWEI FreeBuds SE 4 ANC](./docs/devices/HUAWEI_FreeBuds_SE_4.md)

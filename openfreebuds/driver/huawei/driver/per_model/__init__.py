@@ -5,6 +5,7 @@ from .buds_5 import OfbDriverHuawei5
 from .buds_5i import OfbDriverHuawei5I
 from .buds_6 import OfbDriverHuawei6
 from .buds_6i import OfbDriverHuawei6I
+from .buds_7 import OfbDriverHuawei7
 from .buds_pro import OfbDriverHuaweiPro
 from .buds_pro_2 import OfbDriverHuaweiPro2
 from .buds_pro_3 import OfbDriverHuaweiPro3
@@ -13,6 +14,7 @@ from .buds_se import OfbDriverHuaweiSe
 from .buds_se_2 import OfbDriverHuaweiSe2
 from .buds_se_4 import OfbDriverHuaweiSe4
 from .free_clip_2 import OfbDriverHuaweiFreeClip2
+from .honor_earbuds_s2 import OfbDriverHonorEarbudsS2
 from .lace_pro import OfbDriverHuaweiLacePro
 from .lace_pro_2 import OfbDriverHuaweiLacePro2
 from .buds_studio import OfbDriverHuaweiStudio
