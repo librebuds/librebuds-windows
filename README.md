@@ -16,11 +16,11 @@
 </p>
 </div>
 
-Control HUAWEI FreeBuds from Windows and Linux: battery, noise control and more. A fork of OpenFreebuds with support for FreeBuds 4, 5 and 6 and model detection by model code. Android app: https://github.com/librebuds/librebuds.
+Control HUAWEI FreeBuds from Windows and Linux: battery, noise control and more. A fork of OpenFreebuds with support for FreeBuds 4, 5, 6 and Neo and model detection by model code. Android app: https://github.com/librebuds/librebuds.
 
 ### Differences from OpenFreebuds
 
-- FreeBuds 4, FreeBuds 5 and FreeBuds 6 drivers;
+- FreeBuds 4, FreeBuds 5, FreeBuds 6 and FreeBuds Neo drivers;
 - Model-code detection: when the earbuds' Bluetooth name is not recognized (for example renamed earbuds), the app connects with an info-only probe, reads the model code the earbuds report, and picks the matching driver;
 - Test vectors shared with the LibreBuds Android project, decoded by the packet parser (the drivers themselves are not exercised by these vectors);
 - No upstream self-updater; updates are distributed as GitHub releases of this repository instead;
@@ -123,6 +123,14 @@ If your device isn't listed here, you could try to use it with profile for other
   host is not supported
 - [HUAWEI FreeBuds 6i](./docs/devices/HUAWEI_FreeBuds_6i.md)
 - [HUAWEI FreeBuds 7](./docs/devices/HUAWEI_FreeBuds_7.md)
+- HUAWEI FreeBuds Neo (LibreBuds): battery, noise control modes and levels,
+  double tap (with the in-call action), triple tap (next, previous, off),
+  long press and the noise-control cycle, swipe, auto pause, equalizer
+  presets, in-ear state and multipoint (on/off, preferred device, connect and
+  disconnect) are confirmed on hardware, writes included. Low latency, sound
+  quality and voice language are not offered yet. Custom equalizer presets
+  and auto-connect are not offered on this model, and unpairing a host is not
+  supported
 - [HUAWEI FreeBuds Pro](./docs/devices/HUAWEI_FreeBuds_Pro.md)
 - [HUAWEI FreeBuds Pro 2](./docs/devices/HUAWEI_FreeBuds_Pro_2.md)
 - [HUAWEI FreeBuds Pro 3](./docs/devices/HUAWEI_FreeBuds_Pro_3.md)
