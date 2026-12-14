@@ -1,5 +1,51 @@
 from openfreebuds.driver.huawei.driver.generic import OfbDriverHuaweiGeneric
 from openfreebuds.driver.huawei.handler import *
+from openfreebuds.driver.huawei.package import HuaweiSppPackage
+
+# Built-in equalizer presets the Neo reports that the shared name table does not know.
+NEO_PRESET_NAMES = {5: "equalizer_preset_default"}
+
+
+class NeoTripleTapHandler(OfbHuaweiActionTripleTapHandler):
+    """
+    Triple tap offering only next, previous and off. The Neo also reports codes
+    4, 5 and 6, whose meaning is unconfirmed, so they are not offered. Unlike the
+    shared known-only mode, writes still wait for the earbuds' acknowledgement.
+    """
+    def __init__(self):
+        super().__init__(options_map={
+            -1: "tap_action_off",
+            2: "tap_action_next",
+            7: "tap_action_prev",
+        })
+
+    async def on_package(self, package: HuaweiSppPackage):
+        await super().on_package(package)
+        if package.command_id != self.cmd_read or len(package.find_param(3)) == 0:
+            return
+        offered = [self._options[c] for c in self._raw_available_codes if c in self._options]
+        await self.driver.put_property("action", f"{self.prop_prefix}_options",
+                                       ",".join(dict.fromkeys(offered)))
+
+
+class NeoEqualizerHandler(OfbHuaweiEqualizerBuiltInOnlyHandler):
+    """
+    Built-in presets from the device's own list, with names for the Neo's ids
+    that the shared table lacks (5 is the Neo's default). The shared table is
+    not modified, so other models keep their naming. Custom presets stay off.
+    """
+    async def on_package(self, package: HuaweiSppPackage):
+        await super().on_package(package)
+        renamed = [(p_id, NEO_PRESET_NAMES.get(p_id, label) if data is None else label, data)
+                   for p_id, label, data in self.preset_data]
+        if renamed == self.preset_data:
+            return
+        self.preset_data = renamed
+        props = {"equalizer_preset_options": ",".join(label for _, label, _ in renamed)}
+        current = package.find_param(2)
+        if len(current) == 1 and current[0] in NEO_PRESET_NAMES:
+            props["equalizer_preset"] = NEO_PRESET_NAMES[current[0]]
+        await self.driver.put_property("sound", None, props, extend_group=True)
 
 
 class OfbDriverHuaweiNeo(OfbDriverHuaweiGeneric):
@@ -12,10 +58,12 @@ class OfbDriverHuaweiNeo(OfbDriverHuaweiGeneric):
 
     Read-confirmed and enabled:
     - device info (01/07), battery (01/08), noise control (2B/2A)
-    - double tap (01/20), triple tap (01/26), long press (2B/17) and the
-      noise-control cycle (2B/19), swipe (2B/1F)
+    - double tap (01/20), long press (2B/17) and the noise-control cycle
+      (2B/19), swipe (2B/1F)
+    - triple tap (01/26): next, previous and off only (NeoTripleTapHandler)
     - wear detection and auto pause (2B/11)
-    - equalizer (2B/4A): built-in presets from the device, custom presets off
+    - equalizer (2B/4A): built-in presets from the device with Neo names,
+      custom presets off (NeoEqualizerHandler)
     - multipoint toggle (2B/2F)
 
     Off until confirmed:
@@ -32,10 +80,10 @@ class OfbDriverHuaweiNeo(OfbDriverHuaweiGeneric):
             OfbHuaweiBatteryHandler(),
             OfbHuaweiAncHandler(w_cancel_lvl=True, w_cancel_dynamic=True, w_voice_boost=True),
             OfbHuaweiActionDoubleTapHandler(w_in_call=False),
-            OfbHuaweiActionTripleTapHandler(),
+            NeoTripleTapHandler(),
             OfbHuaweiActionLongTapSplitHandler(w_right=True),
             OfbHuaweiActionSwipeGestureHandler(),
             OfbHuaweiConfigAutoPauseHandler(),
-            OfbHuaweiEqualizerBuiltInOnlyHandler(),
+            NeoEqualizerHandler(),
             OfbHuaweiDualConnectNoUnpairHandler(w_auto_connect=False),
         ]
