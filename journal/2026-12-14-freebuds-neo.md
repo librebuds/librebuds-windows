@@ -34,14 +34,14 @@ The owner's FreeBuds Neo showed "Unsupported device" in OpenFreebuds. Windows fi
 - Stick: ANC 3 modes, cancellation comfort/normal/ultra/dynamic, awareness voice boost/normal; double tap L/R x5 and in-call; triple tap; long press off/switch ANC; noise cycle x4; swipe; auto pause; EQ x4; multipoint on/off, preferred device, connect, disconnect; low latency; sound quality.
 - Voice language: write accepted (normal ACK) but nothing reports the current language, so read-back cannot confirm it.
 - Owner-observed: swipe changes volume; in-ear state flips on 2B/25 pushes (one byte per bud).
-- Final probe equals the pre-write snapshot except: EQ active id 1 -> 5 (both default), and the owner's chosen preferred device.
+- Final probe equals the pre-write snapshot except: EQ active id 1 -> 5, and the owner's chosen preferred device. Both ids show as default; that 1 means default is inferred from the Android profiles of other models, not observed on the Neo.
 
 ## Decisions
 
 - Sync with upstream before adding the Neo, so the driver builds on the current handlers.
 - No shared-handler edits on this branch; Neo-local subclasses only narrow.
 - Unconfirmed means off. Off on this branch: low latency and sound quality (suspects for the media-control drop below), voice language (no read-back), long-press in-call.
-- Kept auto pause and the multipoint toggle on: both stick, auto pause used to pause on the owner's PC, and the failed pause in the session is explained by the media-control drop.
+- Kept the auto pause switch and the multipoint toggle on: both writes stick and read back. Pausing on removal was not seen in the session (media controls were down at the time), and the README says so.
 - Rejected: copying the FreeBuds 5/6 or Pro 3 driver. The Neo's replies differ (triple-tap codes, EQ ids, gesture lists), so the driver follows its own probe.
 
 ## Gotchas
@@ -52,18 +52,20 @@ The owner's FreeBuds Neo showed "Unsupported device" in OpenFreebuds. Windows fi
 - The device-info hardware string varies between reads on the same earbuds: `HL1SAKM2_Ver.A` and `HL1SAKM_Ver.A`.
 - The equalizer can report active id 1, which is not in its own list; treat it as default (the Android profiles map 0, 1 and 5 to default).
 - With one bud out, the earbuds push ANC off (2B/2A `00 00`) and restore it when the bud goes back.
-- During the write session, media controls stopped reaching the PC: double tap gave a double tone instead of pausing, swipe changed the earbuds' own volume instead of the Windows volume, and removing a bud did not pause. Audio kept playing. Saved settings were unchanged. Suspects, all toggled before it was noticed: multipoint off/on, low latency, sound quality (2B/5E pushes follow that write). A Bluetooth disconnect/connect is expected to restore it.
+- During the write session, media controls stopped reaching the PC: double tap gave a double tone instead of pausing, swipe changed the earbuds' own volume instead of the Windows volume, and removing a bud did not pause. Audio kept playing. Saved settings were unchanged. Suspects, all toggled before it was noticed: multipoint off/on, low latency, sound quality (2B/5E pushes follow that write). A Windows Bluetooth disconnect/connect restored double tap and swipe volume (owner-confirmed).
 - `OfbHuaweiStateInEarHandler` publishes `false` at start until the first push, even while worn.
 - `live_check set` waits 2 s before stopping the driver; stopping right after a multipoint write leaves the handler's refresh task failing with "Can't send package before SPP start".
 - Tests need `pdm run pyuic6 ./openfreebuds_qt/designer/` first (`just test` does it).
 - Windows git refuses to clone from `\\wsl.localhost` (dubious ownership); clone from the WSL side into `/mnt/c/...`.
 - Commits use the repo-local librebuds noreply identity. Raw captures (serials, addresses, host names) stay outside the repos.
-- Unhandled pushes seen: 2B/AC on connect, 2B/5E after sound-quality writes, 01/27, 2B/36.
+- Unhandled pushes seen: 2B/AC on connect, 2B/5E after sound-quality writes. 01/27 and 2B/36 also arrive; in the driver the battery and multipoint handlers take them, only the raw probe ignores them.
+- The portable exe keeps its settings in `data\` next to the exe. Installed builds share `%APPDATA%\openfreebuds` with upstream OpenFreebuds, and auto select only switches on a different address, so a supported name saved there under a substitute profile (for example "FreeBuds Studio" for the Neo's address) is never re-detected.
 
 ## Follow-ups
 
-- Bisect the media-control drop (multipoint toggle, low latency, sound quality) with the owner; enable low latency and sound quality if they are cleared. Recheck auto pause after a reconnect.
+- Bisect the media-control drop (multipoint toggle, low latency, sound quality) with the owner; enable low latency and sound quality if they are cleared. Recheck that removing a bud pauses, now that media controls are back.
+- Auto select: also switch when the saved name differs from a supported paired name at the same address.
 - Extras branch `feat/freebuds-neo-extras`: single-bud ANC, drop detection, head gestures, HD call, pickup mode, the long-press in-call fix, triple-tap codes 4/5/6, the wider long-press list.
 - Android: fill `profiles/freebuds-neo.json` from these findings.
 - Upstream PR to OpenFreebuds once the branch is reviewed.
-- Push `feat/freebuds-neo` once the <owner-account> account has push access to librebuds/librebuds-windows.
+- Push `feat/freebuds-neo` once the owner's account has push access to librebuds/librebuds-windows.

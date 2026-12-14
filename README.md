@@ -125,12 +125,15 @@ If your device isn't listed here, you could try to use it with profile for other
 - [HUAWEI FreeBuds 7](./docs/devices/HUAWEI_FreeBuds_7.md)
 - HUAWEI FreeBuds Neo (LibreBuds): battery, noise control modes and levels,
   double tap (with the in-call action), triple tap (next, previous, off),
-  long press and the noise-control cycle, swipe, auto pause, equalizer
-  presets, in-ear state and multipoint (on/off, preferred device, connect and
-  disconnect) are confirmed on hardware, writes included. Low latency, sound
-  quality and voice language are not offered yet. Custom equalizer presets
-  and auto-connect are not offered on this model, and unpairing a host is not
-  supported
+  long press and the noise-control cycle, swipe, equalizer presets, in-ear
+  state and multipoint (on/off, preferred device, connect and disconnect) are
+  confirmed on hardware, writes included. The auto pause switch is stored and
+  read back, but pausing itself has not been seen with this app yet. During
+  testing, play/pause and volume controls once stopped reaching the PC after
+  settings were toggled (multipoint off and on is one suspect) and came back
+  after reconnecting the earbuds. Low latency, sound quality and voice
+  language are not offered yet. Custom equalizer presets and auto-connect are
+  not offered on this model, and unpairing a host is not supported
 - [HUAWEI FreeBuds Pro](./docs/devices/HUAWEI_FreeBuds_Pro.md)
 - [HUAWEI FreeBuds Pro 2](./docs/devices/HUAWEI_FreeBuds_Pro_2.md)
 - [HUAWEI FreeBuds Pro 3](./docs/devices/HUAWEI_FreeBuds_Pro_3.md)

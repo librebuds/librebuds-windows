@@ -53,9 +53,8 @@ class OfbDriverHuaweiNeo(OfbDriverHuaweiGeneric):
 
     Model code BTFT0029 (device info TLV 15). The hardware string varies between
     reads (HL1SAKM_Ver.A and HL1SAKM2_Ver.A on the same earbuds). Handlers follow
-    the Neo's own replies, and every write below was set, read back from a fresh
-    connection and restored on real earbuds (2026-12-14), not copied from another
-    model's driver.
+    the Neo's own replies, not another model's driver, and every write below was
+    set and read back from a fresh connection on real earbuds (2026-12-14).
 
     Confirmed and enabled:
     - device info (01/07), battery (01/08)
@@ -64,11 +63,14 @@ class OfbDriverHuaweiNeo(OfbDriverHuaweiGeneric):
     - double tap (01/20) with its in-call action, long press (2B/17) and the
       noise-control cycle (2B/19), swipe (2B/1F)
     - triple tap (01/26): next, previous and off only (NeoTripleTapHandler)
-    - wear detection and auto pause (2B/11)
+    - wear detection and auto pause (2B/11): the switch is stored and read
+      back; pausing itself was not seen in the session, while media controls
+      to the PC were down
     - equalizer (2B/4A): built-in presets from the device with Neo names,
       custom presets off (NeoEqualizerHandler)
     - multipoint (2B/2F, 2B/31): toggle, preferred device, connect and
-      disconnect; unpair and auto-connect stay refused
+      disconnect; unpair and auto-connect stay refused. Toggling it off and on
+      is one suspect for media controls dropping until a reconnect
     - in-ear state from the earbuds' 2B/25 pushes; reads false until the first
       push after connecting
 
