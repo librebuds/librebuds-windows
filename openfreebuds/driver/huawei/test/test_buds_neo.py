@@ -16,7 +16,7 @@ from openfreebuds.driver.huawei.handler.config_equalizer import KNOWN_BUILT_IN_P
 from openfreebuds.driver.huawei.model_codes import driver_for_model_code
 from openfreebuds.driver.huawei.package import HuaweiSppPackage
 
-# Read-confirmed baseline; the live write session decides the final list.
+# Confirmed on real earbuds in the 2026-12-14 live write session.
 NEO_HANDLERS = [
     "device_info",
     "battery",
@@ -28,9 +28,12 @@ NEO_HANDLERS = [
     "tws_auto_pause",
     "config_eq",
     "dual_connect",
+    "tws_in_ear",
 ]
 
-UNCONFIRMED = {"low_latency", "voice_language", "tws_in_ear", "config_sound_quality"}
+# Writes stick but stay off: low latency and sound quality are suspects for a media-control
+# drop seen in the session, and the voice language cannot be read back.
+UNCONFIRMED = {"low_latency", "voice_language", "config_sound_quality"}
 
 
 def _driver():
@@ -54,6 +57,9 @@ def test_neo_driver_by_model_code(code):
 def test_neo_has_no_unconfirmed_handlers():
     d = _driver()
     assert {h.handler_id for h in d.handlers}.isdisjoint(UNCONFIRMED)
+    for h in d.handlers:
+        for cmd in list(h.commands) + list(h.ignore_commands):
+            assert cmd not in (b"\x2b\x6c", b"\x2b\xa2", b"\x2b\xa3", b"\x0c\x01", b"\x0c\x02")
     long_tap = next(h for h in d.handlers if h.handler_id == "gesture_long_split")
     assert long_tap.w_in_call is False
     assert long_tap.w_right is True
@@ -207,3 +213,16 @@ async def test_neo_device_info_and_battery():
     assert await driver.get_property("battery", None) == {
         "global": 100, "left": 100, "right": 100, "case": 72, "is_charging": "false",
     }
+
+
+@pytest.mark.asyncio
+async def test_neo_in_ear_from_bud_pushes():
+    # The Neo pushes 2B/25 with one byte per bud when a bud comes out or goes back in.
+    handler = next(h for h in _driver().handlers if h.handler_id == "tws_in_ear")
+    driver = _fixture(handler, {})
+    await driver.start()
+    assert await driver.get_property("state", "in_ear") == "false"  # until the first push
+    for left, right, expected in [(1, 1, "true"), (1, 0, "false"), (1, 1, "true")]:
+        push = HuaweiSppPackage(b"\x2b\x25", [(1, left), (2, right), (3, 0), (4, 0)]).to_bytes()
+        await driver._handle_raw_pkg(push)
+        assert await driver.get_property("state", "in_ear") == expected

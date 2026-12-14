@@ -57,7 +57,7 @@ paired earbuds. No writes were sent.
 | Bluetooth name | `HUAWEI FreeBuds Neo` |
 | RFCOMM channel | 1 (SPP answered on 1) |
 | Model code (01/07 TLV 15) | `BTFT0029`; TLV 10 `BTFT0029-000175` |
-| Hardware (TLV 3) | `HL1SAKM2_Ver.A`, the same string as FreeBuds Pro 3 |
+| Hardware (TLV 3) | `HL1SAKM2_Ver.A` or `HL1SAKM_Ver.A`: the string varies between reads on the same earbuds (corrected after the live session) |
 | Firmware (TLV 7) | `HarmonyOS 6.1.0.196(F003H003C90)` |
 | Battery 01/08 | global 100, L/R/case 100/100/72, none charging |
 | Noise control 2B/2A | TLV 1 = `02 02` (level 2, mode 2: awareness, normal), TLV 2 = `05` |

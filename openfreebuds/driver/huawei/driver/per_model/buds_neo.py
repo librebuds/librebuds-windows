@@ -51,25 +51,35 @@ class OfbDriverHuaweiNeo(OfbDriverHuaweiGeneric):
     """
     HUAWEI FreeBuds Neo (LibreBuds).
 
-    Model code BTFT0029 (device info TLV 15), hardware HL1SAKM2 as on the
-    FreeBuds Pro 3. Handlers follow the Neo's own replies from read-only
-    probes on real earbuds (2026-12-14), not another model's driver.
+    Model code BTFT0029 (device info TLV 15). The hardware string varies between
+    reads (HL1SAKM_Ver.A and HL1SAKM2_Ver.A on the same earbuds). Handlers follow
+    the Neo's own replies, and every write below was set, read back from a fresh
+    connection and restored on real earbuds (2026-12-14), not copied from another
+    model's driver.
 
-    Read-confirmed and enabled:
-    - device info (01/07), battery (01/08), noise control (2B/2A)
+    Confirmed and enabled:
+    - device info (01/07), battery (01/08)
+    - noise control (2B/2A): normal, cancellation (comfort, normal, ultra,
+      dynamic) and awareness (voice boost, normal)
     - double tap (01/20) with its in-call action, long press (2B/17) and the
-      noise-control cycle
-      (2B/19), swipe (2B/1F)
+      noise-control cycle (2B/19), swipe (2B/1F)
     - triple tap (01/26): next, previous and off only (NeoTripleTapHandler)
     - wear detection and auto pause (2B/11)
     - equalizer (2B/4A): built-in presets from the device with Neo names,
       custom presets off (NeoEqualizerHandler)
-    - multipoint toggle (2B/2F)
+    - multipoint (2B/2F, 2B/31): toggle, preferred device, connect and
+      disconnect; unpair and auto-connect stay refused
+    - in-ear state from the earbuds' 2B/25 pushes; reads false until the first
+      push after connecting
 
-    Off until confirmed:
+    Off:
     - in-call actions on long press: the shared handler reads only TLV 1 and 2
       and decodes in-call from the wrong TLV
-    - low latency, sound quality, voice language, in-ear state
+    - low latency and sound quality: writes stick, but media controls stopped
+      reaching the PC during the session that toggled them, until that is
+      narrowed down
+    - voice language: writes are accepted, the current language cannot be read
+      back
     """
     def __init__(self, address):
         super().__init__(address)
@@ -85,4 +95,5 @@ class OfbDriverHuaweiNeo(OfbDriverHuaweiGeneric):
             OfbHuaweiConfigAutoPauseHandler(),
             NeoEqualizerHandler(),
             OfbHuaweiDualConnectNoUnpairHandler(w_auto_connect=False),
+            OfbHuaweiStateInEarHandler(),
         ]
