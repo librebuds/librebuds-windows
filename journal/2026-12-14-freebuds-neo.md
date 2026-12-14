@@ -65,6 +65,7 @@ The owner's FreeBuds Neo showed "Unsupported device" in OpenFreebuds. Windows fi
 
 - Bisect the media-control drop (multipoint toggle, low latency, sound quality) with the owner; enable low latency and sound quality if they are cleared. Recheck that removing a bud pauses, now that media controls are back.
 - Auto select: also switch when the saved name differs from a supported paired name at the same address.
+- The portable build's first start did not pick up the connected Neo on its own; the owner selected it by hand. `bt_list_devices` sees it as connected and supported, and nothing imports the old settings file, so the cause is open (possibly the earbuds were still reconnecting).
 - Extras branch `feat/freebuds-neo-extras`: single-bud ANC, drop detection, head gestures, HD call, pickup mode, the long-press in-call fix, triple-tap codes 4/5/6, the wider long-press list.
 - Android: fill `profiles/freebuds-neo.json` from these findings.
 - Upstream PR to OpenFreebuds once the branch is reviewed.
