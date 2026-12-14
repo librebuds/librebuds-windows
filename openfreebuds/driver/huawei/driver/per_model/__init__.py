@@ -5,6 +5,7 @@ from .buds_5 import OfbDriverHuawei5
 from .buds_5i import OfbDriverHuawei5I
 from .buds_6 import OfbDriverHuawei6
 from .buds_6i import OfbDriverHuawei6I
+from .buds_neo import OfbDriverHuaweiNeo
 from .buds_7 import OfbDriverHuawei7
 from .buds_pro import OfbDriverHuaweiPro
 from .buds_pro_2 import OfbDriverHuaweiPro2

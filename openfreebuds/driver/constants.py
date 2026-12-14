@@ -15,6 +15,7 @@ DEVICE_TO_DRIVER_MAP = {
     "HUAWEI FreeBuds 5i": OfbDriverHuawei5I,
     "HUAWEI FreeBuds 6": OfbDriverHuawei6,
     "HUAWEI FreeBuds 6i": OfbDriverHuawei6I,
+    "HUAWEI FreeBuds Neo": OfbDriverHuaweiNeo,
     "HUAWEI FreeBuds 7": OfbDriverHuawei7,
     "HUAWEI FreeBuds Pro": OfbDriverHuaweiPro,
     "HUAWEI FreeBuds Pro 2": OfbDriverHuaweiPro2,
