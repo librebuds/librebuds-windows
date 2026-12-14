@@ -6,6 +6,7 @@ from openfreebuds.driver import DEVICE_TO_DRIVER_MAP, is_device_supported
 from openfreebuds.driver.huawei.driver.per_model.buds_4 import OfbDriverHuawei4
 from openfreebuds.driver.huawei.driver.per_model.buds_5 import OfbDriverHuawei5
 from openfreebuds.driver.huawei.driver.per_model.buds_6 import OfbDriverHuawei6
+from openfreebuds.driver.huawei.driver.per_model.buds_neo import OfbDriverHuaweiNeo
 from openfreebuds.driver.huawei.driver.per_model.buds_pro_2 import OfbDriverHuaweiPro2
 from openfreebuds.driver.huawei.driver.per_model.buds_pro_3 import OfbDriverHuaweiPro3
 from openfreebuds.driver.huawei.handler import (
@@ -58,7 +59,7 @@ def test_no_unconfirmed_handlers(cls):
             assert cmd not in (b"\x2b\x03", b"\x2b\x21", b"\x2b\x6c", b"\x0c\x01")
 
 
-@pytest.mark.parametrize("cls", [OfbDriverHuawei5, OfbDriverHuawei6])
+@pytest.mark.parametrize("cls", [OfbDriverHuawei5, OfbDriverHuawei6, OfbDriverHuaweiNeo])
 def test_round2_driver_options(cls):
     d = cls("00:11:22:33:44:55")
     by_id = {h.handler_id: h for h in d.handlers}
