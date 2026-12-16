@@ -5,6 +5,7 @@ Source: LibreBuds live test rounds 1 and 2. Extend as new models are confirmed.
 from openfreebuds.driver.huawei.driver.per_model import (
     OfbDriverHuawei5,
     OfbDriverHuawei6,
+    OfbDriverHuaweiNeo,
     OfbDriverHuaweiPro2,
     OfbDriverHuaweiPro3,
 )
@@ -14,6 +15,7 @@ MODEL_CODE_TO_DRIVER = {
     "BTFT0020": OfbDriverHuawei6,
     "BTFT0018": OfbDriverHuaweiPro3,
     "BTFT0006": OfbDriverHuaweiPro2,
+    "BTFT0029": OfbDriverHuaweiNeo,
 }
 
 
